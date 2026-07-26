@@ -51,9 +51,12 @@ return {
           update_in_insert = false,
         },
         lsp_document_formatting = true,
+        -- Disable go.nvim's codelens: it passes a boolean to vim.lsp.codelens.refresh()
+        -- which Neovim 0.11+ expects to be a table, causing a BufWritePre error.
+        -- Native codelens is enabled separately via autocmd below.
+        lsp_codelens = false,
         lsp_inlay_hints = {
-          enable = true,
-          style = "inlay",
+          enable = false, -- use native vim.lsp.inlay_hint instead
         },
         gopls_cmd = { "gopls" },
         gopls_remote_auto = true,

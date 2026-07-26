@@ -5,12 +5,12 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     cmd = "Trouble",
     keys = {
-      { "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", desc = "Diagnostics (Trouble)" },
-      { "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", desc = "Buffer Diagnostics (Trouble)" },
-      { "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>", desc = "Symbols (Trouble)" },
-      { "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", desc = "LSP Definitions (Trouble)" },
-      { "<leader>xL", "<cmd>Trouble loclist toggle<cr>", desc = "Location List (Trouble)" },
-      { "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", desc = "Quickfix List (Trouble)" },
+      { "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>",                              desc = "Diagnostics (Trouble)" },
+      { "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>",                 desc = "Buffer Diagnostics (Trouble)" },
+      { "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>",                      desc = "Symbols (Trouble)" },
+      { "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>",       desc = "LSP Definitions (Trouble)" },
+      { "<leader>xL", "<cmd>Trouble loclist toggle<cr>",                                  desc = "Location List (Trouble)" },
+      { "<leader>xQ", "<cmd>Trouble qflist toggle<cr>",                                   desc = "Quickfix List (Trouble)" },
     },
     opts = {
       modes = {
@@ -34,10 +34,10 @@ return {
     dependencies = { "nvim-lua/plenary.nvim" },
     event = { "BufReadPre", "BufNewFile" },
     keys = {
-      { "<leader>xt", "<cmd>Trouble todo toggle<cr>", desc = "Todo (Trouble)" },
-      { "<leader>xT", "<cmd>Trouble todo toggle filter = {tag = {TODO,FIX,FIXME}}<cr>", desc = "Todo/Fix/Fixme (Trouble)" },
-      { "]t", function() require("todo-comments").jump_next() end, desc = "Next todo comment" },
-      { "[t", function() require("todo-comments").jump_prev() end, desc = "Prev todo comment" },
+      { "<leader>xt", "<cmd>Trouble todo toggle<cr>",                                              desc = "Todo (Trouble)" },
+      { "<leader>xT", "<cmd>Trouble todo toggle filter = {tag = {TODO,FIX,FIXME}}<cr>",           desc = "Todo/Fix/Fixme (Trouble)" },
+      { "]t",         function() require("todo-comments").jump_next() end,                         desc = "Next todo comment" },
+      { "[t",         function() require("todo-comments").jump_prev() end,                         desc = "Prev todo comment" },
     },
     opts = {
       signs = true,
@@ -54,7 +54,7 @@ return {
     },
   },
 
-  -- Lint: async linting with nvim-lint (supplements LSP diagnostics)
+  -- nvim-lint: async linting that supplements LSP diagnostics
   {
     "mfussenegger/nvim-lint",
     event = { "BufReadPre", "BufNewFile" },
@@ -62,35 +62,43 @@ return {
       local lint = require "lint"
 
       lint.linters_by_ft = {
-        javascript = { "eslint_d" },
+        javascript      = { "eslint_d" },
         javascriptreact = { "eslint_d" },
-        typescript = { "eslint_d" },
+        typescript      = { "typescriptreact" and "eslint_d" or "eslint_d" },
         typescriptreact = { "eslint_d" },
-        vue = { "eslint_d" },
-        go = { "golangcilint" },
+        vue             = { "eslint_d" },
+        go              = { "golangcilint" },
       }
 
-      -- Auto-lint on save and insert leave
+      -- Only run linters that are actually installed
+      local function try_lint_safe()
+        local names = lint._resolve_linter_by_ft(vim.bo.filetype)
+        local available = vim.tbl_filter(function(name)
+          return lint.linters[name] ~= nil
+            and (vim.fn.executable(lint.linters[name].cmd or name) == 1)
+        end, names)
+        if #available > 0 then
+          lint.try_lint(available)
+        end
+      end
+
       local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
-      vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+      vim.api.nvim_create_autocmd({ "BufWritePost", "InsertLeave", "BufEnter" }, {
         group = lint_augroup,
-        callback = function()
-          -- Only lint if the linter is available
-          lint.try_lint()
-        end,
+        callback = try_lint_safe,
       })
     end,
   },
 
-  -- Better diagnostic display in virtual text
+  -- lsp_lines: show diagnostics as virtual lines (much more readable)
   {
     "https://git.sr.ht/~whynothugo/lsp_lines.nvim",
     event = "LspAttach",
     config = function()
       require("lsp_lines").setup()
-      -- Disable default virtual text since lsp_lines replaces it
+      -- lsp_lines replaces virtual_text; start with only-current-line mode
       vim.diagnostic.config {
-        virtual_text = false,
+        virtual_text  = false,
         virtual_lines = { only_current_line = true },
         signs = {
           text = {
@@ -100,63 +108,18 @@ return {
             [vim.diagnostic.severity.INFO]  = " ",
           },
         },
-        underline = true,
+        underline        = true,
         update_in_insert = false,
-        severity_sort = true,
+        severity_sort    = true,
         float = {
           focusable = false,
-          style = "minimal",
-          border = "rounded",
-          source = "always",
-          header = "",
-          prefix = "",
+          style     = "minimal",
+          border    = "rounded",
+          source    = "always",
+          header    = "",
+          prefix    = "",
         },
       }
-    end,
-  },
-
-  -- LSP inlay hints toggle
-  {
-    "lvimuser/lsp-inlayhints.nvim",
-    event = "LspAttach",
-    config = function()
-      require("lsp-inlayhints").setup {
-        inlay_hints = {
-          parameter_hints = {
-            show = true,
-            prefix = "<- ",
-            separator = ", ",
-            remove_colon_start = false,
-            remove_colon_end = true,
-          },
-          type_hints = {
-            show = true,
-            prefix = "",
-            separator = ", ",
-            remove_colon_start = false,
-            remove_colon_end = false,
-          },
-          only_current_line = false,
-          labels_separator = "  ",
-          max_len_align = false,
-          highlight = "Comment",
-          priority = 0,
-        },
-        enabled_at_startup = true,
-        debug_mode = false,
-      }
-
-      vim.api.nvim_create_autocmd("LspAttach", {
-        group = vim.api.nvim_create_augroup("LspAttach_inlayhints", {}),
-        callback = function(args)
-          if not (args.data and args.data.client_id) then
-            return
-          end
-          local bufnr = args.buf
-          local client = vim.lsp.get_client_by_id(args.data.client_id)
-          require("lsp-inlayhints").on_attach(client, bufnr)
-        end,
-      })
     end,
   },
 }
