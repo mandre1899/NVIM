@@ -31,7 +31,7 @@ return {
       "nvim-treesitter/nvim-treesitter",
     },
     config = function()
-      require("go").setup({
+      require("go").setup {
         go = "go",
         goimports = "gopls",
         gofmt = "gofumpt",
@@ -39,37 +39,21 @@ return {
         tag_transform = false,
         test_dir = "",
         comment_placeholder = "   ",
-        lsp_cfg = true, -- configure gopls
-        lsp_gofumpt = true,
-        lsp_on_attach = true,
-        lsp_keymaps = false, -- use our own mappings
-        diagnostic = {
-          hdlr = true,
-          underline = true,
-          virtual_text = { space = 0, prefix = "■" },
-          signs = true,
-          update_in_insert = false,
-        },
-        lsp_document_formatting = true,
-        -- Disable go.nvim's codelens: it passes a boolean to vim.lsp.codelens.refresh()
-        -- which Neovim 0.11+ expects to be a table, causing a BufWritePre error.
-        -- Native codelens is enabled separately via autocmd below.
+        -- Let NvChad/lspconfig manage gopls so go.nvim never touches codelens.
+        -- go.nvim's codelens code calls vim.lsp.codelens.enable() which doesn't
+        -- exist in Neovim 0.11 and crashes on BufWritePre.
+        lsp_cfg = false,
+        lsp_gofumpt = false,
+        lsp_on_attach = false,
+        lsp_keymaps = false,
+        lsp_document_formatting = false,
         lsp_codelens = false,
-        lsp_inlay_hints = {
-          enable = false, -- use native vim.lsp.inlay_hint instead
-        },
-        gopls_cmd = { "gopls" },
-        gopls_remote_auto = true,
+        lsp_inlay_hints = { enable = false },
+        diagnostic = false,
         -- Test settings
         test_runner = "go",
         run_in_floaterm = false,
-        floaterm = {
-          postion = "auto",
-          width = 0.45,
-          height = 0.98,
-          title_colors = "nord",
-        },
-      })
+      }
     end,
     event = { "CmdlineEnter" },
     ft = { "go", "gomod", "gowork", "gotmpl" },

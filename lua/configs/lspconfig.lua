@@ -28,6 +28,43 @@ vim.diagnostic.config {
   },
 }
 
+-- ── Go (gopls) ────────────────────────────────────────────────────────────────
+-- go.nvim manages test/struct/tag tools but NOT LSP (lsp_cfg=false) to avoid
+-- its broken codelens code in Neovim 0.11. We configure gopls here directly.
+vim.lsp.config("gopls", {
+  settings = {
+    gopls = {
+      analyses = {
+        useany = true,
+        unusedvariable = true,
+        shadow = false,
+      },
+      -- Disable codelenses that would trigger go.nvim's broken refresh path
+      codelenses = {
+        generate = false,
+        gc_details = false,
+        test = false,
+        tidy = false,
+        vendor = false,
+      },
+      hints = {
+        assignVariableTypes = true,
+        compositeLiteralFields = true,
+        compositeLiteralTypes = true,
+        constantValues = true,
+        functionTypeParameters = true,
+        parameterNames = true,
+        rangeVariableTypes = true,
+      },
+      usePlaceholders = true,
+      completeUnimported = true,
+      staticcheck = true,
+      gofumpt = true,
+      matcher = "Fuzzy",
+    },
+  },
+})
+
 -- ── Basic servers (use defaults) ──────────────────────────────────────────────
 -- html, cssls have no special config needed
 local basic_servers = { "html", "cssls" }
@@ -155,6 +192,7 @@ vim.lsp.config("volar", {
 
 -- Enable all configured servers (mason-lspconfig handles ts_ls, eslint, etc. via automatic_enable)
 vim.lsp.enable {
+  "gopls",
   "cssls",
   "html",
   "tailwindcss",
