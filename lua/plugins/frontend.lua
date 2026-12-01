@@ -29,41 +29,6 @@ return {
     },
   },
 
-  -- Mason: install frontend/web tools
-  {
-    "williamboman/mason.nvim",
-    opts = {
-      ensure_installed = {
-        "tailwindcss-language-server",
-        "emmet-language-server",
-        "css-lsp",
-        "html-lsp",
-        "json-lsp",
-        "yaml-language-server",
-        "stylelint-lsp",
-        "prettier",
-        "prettierd",
-      },
-    },
-  },
-
-  -- Mason-lspconfig: install frontend servers
-  {
-    "williamboman/mason-lspconfig.nvim",
-    opts = function(_, opts)
-      opts.ensure_installed = opts.ensure_installed or {}
-      vim.list_extend(opts.ensure_installed, {
-        "tailwindcss",
-        "emmet_language_server",
-        "cssls",
-        "html",
-        "jsonls",
-        "yamlls",
-        "stylelint_lsp",
-      })
-    end,
-  },
-
   -- Schema store for JSON/YAML schemas (package.json, tsconfig, etc.)
   {
     "b0o/schemastore.nvim",
@@ -91,7 +56,6 @@ return {
       autostart = true,
       hide_up_to_date = false,
       hide_unstable_versions = false,
-      package_manager = "npm",
     },
   },
 
@@ -124,12 +88,12 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     opts = {
       signs = {
-        add          = { text = "▎" },
-        change       = { text = "▎" },
-        delete       = { text = "" },
-        topdelete    = { text = "" },
+        add = { text = "▎" },
+        change = { text = "▎" },
+        delete = { text = "" },
+        topdelete = { text = "" },
         changedelete = { text = "▎" },
-        untracked    = { text = "▎" },
+        untracked = { text = "▎" },
       },
       on_attach = function(buffer)
         local gs = package.loaded.gitsigns
@@ -139,7 +103,9 @@ return {
         map("n", "]h", gs.next_hunk, "Next Hunk")
         map("n", "[h", gs.prev_hunk, "Prev Hunk")
         map("n", "<leader>ghp", gs.preview_hunk, "Preview Hunk")
-        map("n", "<leader>ghb", function() gs.blame_line { full = true } end, "Blame Line")
+        map("n", "<leader>ghb", function()
+          gs.blame_line { full = true }
+        end, "Blame Line")
         map("n", "<leader>ghd", gs.diffthis, "Diff This")
         map({ "n", "v" }, "<leader>ghs", ":Gitsigns stage_hunk<CR>", "Stage Hunk")
         map({ "n", "v" }, "<leader>ghr", ":Gitsigns reset_hunk<CR>", "Reset Hunk")

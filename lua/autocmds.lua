@@ -3,45 +3,33 @@ require "nvchad.autocmds"
 local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 
--- ── LSP ──────────────────────────────────────────────────────────────────────
--- Enable native inlay hints on LSP attach (requires Neovim 0.10+)
-autocmd("LspAttach", {
-  group = augroup("lsp_inlay_hints", { clear = true }),
+-- Clear the obsolete Git sync autocmd when reloading an existing session.
+augroup("git_tree_sync", { clear = true })
+
+-- Resolve merged plugin options so parser installation also includes local additions.
+vim.api.nvim_create_user_command("TSInstallAll", function()
+  local spec = require("lazy.core.config").plugins["nvim-treesitter"]
+  local opts = require("lazy.core.plugin").values(spec, "opts", false)
+  require("nvim-treesitter").install(opts.ensure_installed)
+end, { force = true })
+
+-- ── Language-specific editing ─────────────────────────────────────────────────
+autocmd("FileType", {
+  group = augroup("go_indent", { clear = true }),
+  pattern = { "go", "gomod", "gowork" },
   callback = function(event)
-    local client = vim.lsp.get_client_by_id(event.data.client_id)
-    if client and client.supports_method("textDocument/inlayHint") then
-      vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
-    end
+    vim.bo[event.buf].expandtab = false
+    vim.bo[event.buf].tabstop = 4
+    vim.bo[event.buf].shiftwidth = 4
+    vim.bo[event.buf].softtabstop = 0
   end,
 })
 
--- ── Go ───────────────────────────────────────────────────────────────────────
--- Organize imports on save for Go files
-autocmd("BufWritePre", {
-  group = augroup("go_imports", { clear = true }),
-  pattern = "*.go",
-  callback = function()
-    local params = vim.lsp.util.make_range_params()
-    params.context = { only = { "source.organizeImports" } }
-    local result = vim.lsp.buf_request_sync(0, "textDocument/codeAction", params, 3000)
-    for cid, res in pairs(result or {}) do
-      for _, r in pairs(res.result or {}) do
-        if r.edit then
-          local enc = (vim.lsp.get_client_by_id(cid) or {}).offset_encoding or "utf-16"
-          vim.lsp.util.apply_workspace_edit(r.edit, enc)
-        end
-      end
-    end
-  end,
-})
-
--- ── Vue / TypeScript ─────────────────────────────────────────────────────────
--- Set Vue file type for .vue files (ensure treesitter picks it up)
-autocmd({ "BufRead", "BufNewFile" }, {
-  group = augroup("vue_ft", { clear = true }),
-  pattern = "*.vue",
-  callback = function()
-    vim.bo.filetype = "vue"
+autocmd("FileType", {
+  group = augroup("web_indent", { clear = true }),
+  pattern = { "vue", "html", "css", "scss", "less", "javascript", "javascriptreact", "typescript", "typescriptreact" },
+  callback = function(event)
+    vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
   end,
 })
 
@@ -50,7 +38,7 @@ autocmd({ "BufRead", "BufNewFile" }, {
 autocmd("TextYankPost", {
   group = augroup("highlight_yank", { clear = true }),
   callback = function()
-    vim.highlight.on_yank { higroup = "IncSearch", timeout = 150 }
+    vim.hl.on_yank { higroup = "IncSearch", timeout = 150 }
   end,
 })
 
@@ -84,15 +72,3 @@ autocmd("VimResized", {
     vim.cmd("tabnext " .. current_tab)
   end,
 })
-
--- Remove trailing whitespace on save (except markdown)
-autocmd("BufWritePre", {
-  group = augroup("trim_whitespace", { clear = true }),
-  pattern = "*",
-  callback = function()
-    if vim.bo.filetype ~= "markdown" then
-      vim.cmd [[%s/\s\+$//e]]
-    end
-  end,
-})
-

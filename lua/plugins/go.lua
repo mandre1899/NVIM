@@ -1,27 +1,4 @@
 return {
-  -- Mason auto-install Go tools
-  {
-    "williamboman/mason.nvim",
-    opts = {
-      ensure_installed = {
-        "gopls",
-        "gofumpt",
-        "goimports",
-        "golangci-lint",
-        "delve", -- Go debugger
-      },
-    },
-  },
-
-  -- Go LSP via mason-lspconfig
-  {
-    "williamboman/mason-lspconfig.nvim",
-    opts = function(_, opts)
-      opts.ensure_installed = opts.ensure_installed or {}
-      vim.list_extend(opts.ensure_installed, { "gopls" })
-    end,
-  },
-
   -- Enhanced Go development
   {
     "ray-x/go.nvim",
@@ -39,9 +16,7 @@ return {
         tag_transform = false,
         test_dir = "",
         comment_placeholder = "   ",
-        -- Let NvChad/lspconfig manage gopls so go.nvim never touches codelens.
-        -- go.nvim's codelens code calls vim.lsp.codelens.enable() which doesn't
-        -- exist in Neovim 0.11 and crashes on BufWritePre.
+        -- Native LSP and Conform own gopls, hints, diagnostics, and save hooks.
         lsp_cfg = false,
         lsp_gofumpt = false,
         lsp_on_attach = false,
@@ -55,9 +30,7 @@ return {
         run_in_floaterm = false,
       }
     end,
-    event = { "CmdlineEnter" },
     ft = { "go", "gomod", "gowork", "gotmpl" },
-    build = ':lua require("go.install").update_all_sync()',
   },
 
   -- DAP for debugging
@@ -74,7 +47,7 @@ return {
       "rcarriga/nvim-dap-ui",
     },
     config = function()
-      require("dap-go").setup({
+      require("dap-go").setup {
         dap_configurations = {
           {
             type = "go",
@@ -90,7 +63,7 @@ return {
           args = {},
           build_flags = "",
         },
-      })
+      }
     end,
   },
 

@@ -1,0 +1,53 @@
+return {
+  {
+    "mason-org/mason.nvim",
+    lazy = false,
+    opts = {
+      PATH = "prepend",
+      max_concurrent_installers = 4,
+    },
+  },
+  {
+    "WhoIsSethDaniel/mason-tool-installer.nvim",
+    lazy = false,
+    dependencies = { "mason-org/mason.nvim" },
+    opts = {
+      -- One installation list; language servers are enabled explicitly in lspconfig.lua.
+      ensure_installed = {
+        "vtsls",
+        "vue-language-server",
+        "eslint-lsp",
+        "html-lsp",
+        "css-lsp",
+        "tailwindcss-language-server",
+        "emmet-language-server",
+        "json-lsp",
+        "yaml-language-server",
+        "stylelint-language-server",
+        "lua-language-server",
+        "gopls",
+        "clangd",
+        "clang-format",
+        "prettier",
+        "prettierd",
+        "stylua",
+        "goimports",
+        "gofumpt",
+        "golangci-lint",
+        "delve",
+        "gomodifytags",
+        "gotests",
+        "impl",
+        "iferr",
+      },
+      auto_update = false,
+      run_on_start = true,
+      start_delay = 3000,
+      integrations = {
+        ["mason-lspconfig"] = false,
+        ["mason-null-ls"] = false,
+        ["mason-nvim-dap"] = false,
+      },
+    },
+  },
+}
